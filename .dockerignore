@@ -1,0 +1,107 @@
+# Dependencies - se instalan en el contenedor
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+
+# Build outputs - se generan en el contenedor
+dist/
+build/
+*.tsbuildinfo
+
+# Testing - no necesarios para producción
+**/__tests__/
+**/*.test.ts
+**/*.test.js
+**/*.spec.ts
+**/*.spec.js
+coverage/
+*.lcov
+.nyc_output
+coverage.out
+
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+apps/api-fiber/api-fiber
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.iml
+*.ipr
+*.iws
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation (opcional - puedes incluirlos si quieres)
+README.md
+*.md
+!package.json
+!pnpm-lock.yaml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Cache
+.biome-cache/
+.cache/
+
+# Docker files (no necesarios dentro de la imagen)
+docker-compose.yml
+.docker/
+Dockerfile*
+!apps/*/Dockerfile
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+
+# Other
+*.zip
+*.tar
+*.tar.gz

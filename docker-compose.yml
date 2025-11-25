@@ -1,0 +1,69 @@
+services:
+  # API Express (Node.js)
+  api-express:
+    build:
+      context: .
+      dockerfile: apps/api-express/Dockerfile
+    container_name: api-express
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # API Go (Fiber)
+  api-fiber:
+    build:
+      context: .
+      dockerfile: apps/api-fiber/Dockerfile
+    container_name: api-fiber
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_API_URL=http://api-express:3000/api
+      - JWT_SECRET=${JWT_SECRET:-JWT_SECRET}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost} 
+    networks:
+      - app-network
+    depends_on:
+      api-express:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Frontend (React + Vite)
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    container_name: frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_GO_URL=${VITE_API_GO_URL:-http://localhost:3001}
+      - VITE_API_EXPRESS_URL=${VITE_API_EXPRESS_URL:-http://localhost:3000}
+    networks:
+      - app-network
+    depends_on:
+      - api-express
+      - api-fiber
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
